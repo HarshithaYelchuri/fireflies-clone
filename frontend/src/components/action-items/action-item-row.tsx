@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, MoreHorizontal, Pencil, PlayCircle, Trash2, Video } from "lucide-react";
+import { CalendarDays, MoreHorizontal, Pencil, PlayCircle, Trash2, Video, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { ActionItem, Participant } from "@/types/api";
 
 import { ActionItemDialog } from "./action-item-dialog";
+import { TaskPromptDialog } from "./task-prompt-dialog";
 
 interface ActionItemRowProps {
   item: ActionItem;
@@ -35,6 +36,7 @@ interface ActionItemRowProps {
 export function ActionItemRow({ item, people, showMeeting, onSeek, onChanged, onDeleted }: ActionItemRowProps) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [prompting, setPrompting] = useState(false);
   const due = item.due_date ? describeDueDate(item.due_date) : null;
 
   const toggle = async (checked: boolean) => {
@@ -101,6 +103,14 @@ export function ActionItemRow({ item, people, showMeeting, onSeek, onChanged, on
               <span className="truncate">{item.meeting_title}</span>
             </Link>
           )}
+          {!item.is_completed && (
+            <button
+              onClick={() => setPrompting(true)}
+              className="flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700 ring-1 ring-brand-100 hover:bg-brand-100"
+            >
+              <WandSparkles className="size-3.5" /> AI prompt
+            </button>
+          )}
         </div>
       </div>
 
@@ -111,7 +121,10 @@ export function ActionItemRow({ item, people, showMeeting, onSeek, onChanged, on
         >
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-36">
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuItem onClick={() => setPrompting(true)}>
+            <WandSparkles /> Generate AI prompt
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setEditing(true)}>
             <Pencil /> Edit
           </DropdownMenuItem>
@@ -122,6 +135,7 @@ export function ActionItemRow({ item, people, showMeeting, onSeek, onChanged, on
       </DropdownMenu>
 
       <ActionItemDialog open={editing} onOpenChange={setEditing} people={people} item={item} onSaved={onChanged} />
+      <TaskPromptDialog item={item} open={prompting} onOpenChange={setPrompting} />
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

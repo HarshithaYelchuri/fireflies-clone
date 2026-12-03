@@ -29,8 +29,12 @@ export interface Summary {
   overview: string;
   bullet_points: string[];
   keywords: string[];
+  /** Which engine wrote the notes: Gemini, the built-in generator, or null when written by hand. */
+  generated_by: NotesEngine | null;
   updated_at: string;
 }
+
+export type NotesEngine = "gemini" | "basic";
 
 export interface Topic {
   id: number;
@@ -181,6 +185,30 @@ export interface AuthResponse {
 export interface AuthConfig {
   /** OAuth client ID for Google sign-in; null when the server hasn't configured it. */
   google_client_id: string | null;
+}
+
+export interface AIStatus {
+  /** What new meetings and task prompts use: Gemini when the server has a key, else the built-in generator. */
+  notes_engine: NotesEngine;
+  model: string | null;
+}
+
+export interface TaskPrompt {
+  prompt: string;
+  generated_by: NotesEngine;
+}
+
+/** A personal access token for the MCP server (the token itself is only returned once, on creation). */
+export interface ApiToken {
+  id: number;
+  name: string;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface ApiTokenCreated extends ApiToken {
+  token: string;
 }
 
 export interface SignupInput {

@@ -69,7 +69,10 @@ function MeetingForm({ meeting, mode = "form", onSaved, onOpenChange }: Omit<Mee
         : await api.meetings.create({ ...common, duration_seconds: duration, transcript: parsed.lines });
       onSaved(saved);
       toast.success(meeting ? "Meeting updated" : "Meeting created", {
-        description: !meeting && saved.summary ? `AI notes generated for "${saved.title}"` : saved.title,
+        description:
+          !meeting && saved.summary
+            ? `${saved.summary.generated_by === "gemini" ? "Gemini wrote the notes" : "Notes generated"} for "${saved.title}"`
+            : saved.title,
       });
       onOpenChange(false);
     } catch (error) {
@@ -179,7 +182,7 @@ function MeetingForm({ meeting, mode = "form", onSaved, onOpenChange }: Omit<Mee
           Cancel
         </Button>
         <Button type="submit" disabled={saving || invalid}>
-          {saving ? "Saving…" : meeting ? "Save changes" : "Create meeting"}
+          {saving ? (meeting ? "Saving…" : parsed.lines.length ? "Writing AI notes…" : "Creating…") : meeting ? "Save changes" : "Create meeting"}
         </Button>
       </DialogFooter>
     </form>

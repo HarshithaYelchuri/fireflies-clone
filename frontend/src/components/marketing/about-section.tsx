@@ -4,7 +4,7 @@ const STEPS = [
   {
     step: "01",
     title: "Capture",
-    text: "Bring in a meeting by inviting the notetaker, uploading a transcript, or adding it by hand. Every word is timestamped and attributed.",
+    text: "Bring in a meeting by uploading a transcript file or pasting it in. Every word is timestamped and attributed.",
   },
   {
     step: "02",

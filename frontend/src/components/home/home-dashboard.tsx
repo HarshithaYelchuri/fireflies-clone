@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowRight, CalendarDays, CircleCheckBig, Clock, Link2, Mic, Sparkles, Video } from "lucide-react";
+import { ArrowRight, CircleCheckBig, Clock, Plug, Plus, Sparkles, Upload, Video, WandSparkles } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { ActionItemRow } from "@/components/action-items/action-item-row";
 import { useAuth } from "@/components/auth/auth-provider";
-import { useComingSoon } from "@/components/common/coming-soon";
 import { EmptyState, ErrorState } from "@/components/common/empty-state";
 import { AvatarStack } from "@/components/common/participant-avatar";
 import { PlatformIcon } from "@/components/common/platform-icon";
@@ -45,40 +44,35 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Video; label: string;
   );
 }
 
-function CaptureBanner() {
-  const showComingSoon = useComingSoon();
-  const [link, setLink] = useState("");
+function NewMeetingBanner() {
   return (
     <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-magenta p-5 text-white shadow-sm md:p-6">
       <div className="absolute -top-16 -right-10 size-56 rounded-full bg-white/10 blur-2xl" aria-hidden />
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="flex items-center gap-2 text-lg font-semibold">
-            <Mic className="size-5" /> Add Fred to a live meeting
+            <Sparkles className="size-5" /> Turn a transcript into notes
           </p>
-          <p className="mt-1 text-sm text-white/80">Paste a Zoom, Google Meet or Teams link and Fred will take notes for you.</p>
+          <p className="mt-1 text-sm text-white/80">
+            Paste or upload a transcript and AI writes the summary, chapters and action items.
+          </p>
         </div>
-        <form
-          className="flex w-full gap-2 md:w-auto"
-          onSubmit={(e) => {
-            e.preventDefault();
-            showComingSoon("capture");
-          }}
-        >
-          <div className="relative flex-1 md:w-72">
-            <Link2 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/60" />
-            <input
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              placeholder="https://meet.google.com/…"
-              aria-label="Meeting link"
-              className="h-10 w-full rounded-lg border border-white/20 bg-white/10 pr-3 pl-9 text-sm text-white outline-none placeholder:text-white/50 focus:border-white/50"
-            />
-          </div>
-          <Button type="submit" className="h-10 bg-white px-4 text-brand-700 hover:bg-white/90">
-            Capture
+        <div className="flex w-full gap-2 md:w-auto">
+          <Button
+            nativeButton={false}
+            render={<Link href="/meetings?new=upload" />}
+            className="h-10 flex-1 border-white/30 bg-white/10 px-4 text-white hover:bg-white/20 md:flex-none"
+          >
+            <Upload /> Upload transcript
           </Button>
-        </form>
+          <Button
+            nativeButton={false}
+            render={<Link href="/meetings?new=form" />}
+            className="h-10 flex-1 bg-white px-4 text-brand-700 hover:bg-white/90 md:flex-none"
+          >
+            <Plus /> New meeting
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -108,7 +102,6 @@ export function DashboardContent({
   onTaskChanged,
   onTaskRemoved,
 }: DashboardContentProps) {
-  const showComingSoon = useComingSoon();
   const items = meetings ?? [];
 
   return (
@@ -120,7 +113,7 @@ export function DashboardContent({
         <p className="mt-1 text-sm text-gray-500">Here&apos;s what&apos;s happening across your meetings.</p>
       </div>
 
-      <CaptureBanner />
+      <NewMeetingBanner />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat icon={Video} label="Meetings in the last 7 days" value={stats.lastWeek ?? "–"} />
@@ -198,17 +191,13 @@ export function DashboardContent({
             )}
           </Card>
 
-          <Card title="Personal assistant">
+          <Card title="Work with AI">
             <div className="grid gap-2 p-3">
               {[
-                { icon: Sparkles, title: "Daily digest", text: "A morning recap of yesterday's meetings", feature: "askfred" as const },
-                { icon: CalendarDays, title: "Meeting prep", text: "Briefings before your next calls", feature: "meeting-prep" as const },
-              ].map(({ icon: Icon, title, text, feature }) => (
-                <button
-                  key={title}
-                  onClick={() => showComingSoon(feature)}
-                  className="flex items-center gap-3 rounded-lg p-2.5 text-left hover:bg-gray-50"
-                >
+                { icon: WandSparkles, title: "AI prompts for your tasks", text: "Turn any task into a ready-to-paste prompt", href: "/tasks" },
+                { icon: Plug, title: "Connect Claude", text: "Use your meetings and tasks from Claude over MCP", href: "/settings?tab=ai" },
+              ].map(({ icon: Icon, title, text, href }) => (
+                <Link key={title} href={href} className="group flex items-center gap-3 rounded-lg p-2.5 text-left hover:bg-gray-50">
                   <span className="flex size-9 items-center justify-center rounded-lg bg-pink-50 text-brand-pink">
                     <Icon className="size-4" />
                   </span>
@@ -216,8 +205,8 @@ export function DashboardContent({
                     <span className="block text-sm font-medium text-gray-900">{title}</span>
                     <span className="block text-xs text-gray-500">{text}</span>
                   </span>
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">Soon</span>
-                </button>
+                  <ArrowRight className="size-4 text-gray-300 group-hover:text-brand-500" />
+                </Link>
               ))}
             </div>
           </Card>

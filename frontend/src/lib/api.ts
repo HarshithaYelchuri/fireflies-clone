@@ -1,6 +1,9 @@
 import type {
   ActionItem,
   ActionItemInput,
+  AIStatus,
+  ApiToken,
+  ApiTokenCreated,
   AuthConfig,
   AuthResponse,
   ExportContent,
@@ -16,9 +19,12 @@ import type {
   SignupInput,
   Summary,
   SummaryInput,
+  TaskPrompt,
 } from "@/types/api";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+/** The MCP endpoint that Claude Code / Claude Desktop connect to. */
+export const MCP_URL = `${API_URL}/mcp`;
 
 export class ApiError extends Error {
   constructor(
@@ -146,6 +152,16 @@ export const api = {
     update: (id: number, input: ActionItemInput) =>
       request<ActionItem>(`/api/action-items/${id}`, { method: "PATCH", body: json(input) }),
     remove: (id: number) => request<void>(`/api/action-items/${id}`, { method: "DELETE" }),
+    /** A ready-to-paste prompt for an AI assistant, with the meeting context needed to do the task. */
+    prompt: (id: number) => request<TaskPrompt>(`/api/action-items/${id}/prompt`, { method: "POST" }),
+  },
+  ai: {
+    status: () => request<AIStatus>("/api/ai/status"),
+  },
+  tokens: {
+    list: () => request<ApiToken[]>("/api/tokens"),
+    create: (name: string) => request<ApiTokenCreated>("/api/tokens", { method: "POST", body: json({ name }) }),
+    remove: (id: number) => request<void>(`/api/tokens/${id}`, { method: "DELETE" }),
   },
   participants: {
     list: () => request<Participant[]>("/api/participants"),
