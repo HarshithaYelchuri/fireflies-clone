@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app import models, schemas, services
+from app import models, schemas, services, task_prompts
 from app.database import get_db
 
 router = APIRouter(prefix="/api", tags=["action items"])
@@ -51,6 +51,13 @@ def create_action_item(meeting_id: int, payload: schemas.ActionItemCreate, db: S
 @router.get("/action-items/{item_id}", response_model=schemas.ActionItemOut)
 def get_action_item(item_id: int, db: Session = Depends(get_db)):
     return services.get_or_404(db, models.ActionItem, item_id)
+
+
+@router.post("/action-items/{item_id}/prompt", response_model=schemas.TaskPromptOut)
+def generate_task_prompt(item_id: int, db: Session = Depends(get_db)):
+    """A ready-to-paste prompt for an AI assistant, with the meeting context needed to do this task."""
+    result = task_prompts.generate(services.get_or_404(db, models.ActionItem, item_id))
+    return {"prompt": result.prompt, "generated_by": result.engine}
 
 
 @router.patch("/action-items/{item_id}", response_model=schemas.ActionItemOut)

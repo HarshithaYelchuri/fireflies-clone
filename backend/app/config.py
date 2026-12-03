@@ -43,6 +43,15 @@ class Settings:
         default_factory=lambda: _clean(os.getenv("GOOGLE_CLIENT_ID", "")) or None
     )
 
+    # Gemini writes meeting notes and task prompts. Without a key the built-in generator is used.
+    gemini_api_key: str | None = field(
+        default_factory=lambda: _clean(os.getenv("GEMINI_API_KEY", "")) or None
+    )
+
+    gemini_model: str = field(
+        default_factory=lambda: _clean(os.getenv("GEMINI_MODEL", "")) or "gemini-flash-latest"
+    )
+
     session_days: int = field(
         default_factory=lambda: int(os.getenv("SESSION_DAYS", "30"))
     )

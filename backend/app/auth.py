@@ -98,6 +98,36 @@ def get_current_user(
     return session.user
 
 
+# ── Personal access tokens (MCP) ────────────────────────────────────────────
+
+API_TOKEN_PREFIX = "hai_"
+LAST_USED_RESOLUTION = timedelta(minutes=5)  # don't write to the DB on every MCP call
+
+
+def create_api_token(db: Session, user: models.User, name: str) -> tuple[models.ApiToken, str]:
+    """Create a personal access token. Returns the row and the token (shown once, never stored)."""
+    token = API_TOKEN_PREFIX + secrets.token_urlsafe(32)
+    row = models.ApiToken(user=user, name=name.strip(), token_hash=_token_hash(token), prefix=token[:8])
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row, token
+
+
+def user_for_api_token(db: Session, token: str | None) -> models.User | None:
+    if not token or not token.startswith(API_TOKEN_PREFIX):
+        return None
+    row = db.scalar(select(models.ApiToken).where(models.ApiToken.token_hash == _token_hash(token)))
+    if row is None:
+        return None
+    now = datetime.now(timezone.utc)
+    last = row.last_used_at and row.last_used_at.replace(tzinfo=row.last_used_at.tzinfo or timezone.utc)
+    if last is None or now - last > LAST_USED_RESOLUTION:
+        row.last_used_at = now
+        db.commit()
+    return row.user
+
+
 def find_user_by_email(db: Session, email: str) -> models.User | None:
     return db.scalar(select(models.User).where(func.lower(models.User.email) == email.lower()))
 
