@@ -158,6 +158,7 @@ class SummaryIn(BaseModel):
 class SummaryOut(SummaryIn, ORMModel):
     id: int
     meeting_id: int
+    generated_by: str | None = None  # "gemini", "basic" or None (written by hand)
     updated_at: UTCDateTime
 
 
@@ -338,3 +339,35 @@ class AuthOut(BaseModel):
 
 class AuthConfigOut(BaseModel):
     google_client_id: str | None
+
+
+# ── AI ──────────────────────────────────────────────────────────────────────
+
+
+class AIStatusOut(BaseModel):
+    notes_engine: Literal["gemini", "basic"]  # what new meetings get
+    model: str | None  # the Gemini model, when Gemini is configured
+
+
+class TaskPromptOut(BaseModel):
+    prompt: str
+    generated_by: Literal["gemini", "basic"]
+
+
+# ── Personal access tokens (MCP) ───────────────────────────────────────────
+
+
+class ApiTokenCreate(BaseModel):
+    name: str = Field(default="Claude", min_length=1, max_length=80)
+
+
+class ApiTokenOut(ORMModel):
+    id: int
+    name: str
+    prefix: str
+    created_at: UTCDateTime
+    last_used_at: UTCDateTime | None
+
+
+class ApiTokenCreated(ApiTokenOut):
+    token: str  # shown once, never stored

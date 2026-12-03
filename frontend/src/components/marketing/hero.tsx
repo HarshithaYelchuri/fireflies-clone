@@ -39,7 +39,7 @@ export function Hero() {
               <PlayCircle className="size-5 text-brand-600" /> Explore Demo
             </Link>
           </div>
-          <p className="mt-6 text-sm text-gray-500">Works with Zoom, Google Meet and Microsoft Teams. No credit card needed.</p>
+          <p className="mt-6 text-sm text-gray-500">Works with transcripts from Zoom, Google Meet and Microsoft Teams. No credit card needed.</p>
         </div>
 
         <HeroVisual />

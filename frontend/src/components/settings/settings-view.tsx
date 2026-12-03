@@ -1,12 +1,11 @@
 "use client";
 
-import { Bot, CreditCard, Plug, SlidersHorizontal, User } from "lucide-react";
+import { Plug, SlidersHorizontal, User } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
-import { ComingSoonPage } from "@/components/common/coming-soon";
 import { ParticipantAvatar } from "@/components/common/participant-avatar";
 import { SelectField } from "@/components/common/select-field";
 import { Button } from "@/components/ui/button";
@@ -17,26 +16,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { Language, Profile, ProfileInput } from "@/types/api";
 
+import { AISettings } from "./ai-settings";
+import { Panel } from "./panel";
+
 const TABS = [
   { id: "profile", label: "Profile", icon: User },
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal },
-  { id: "notetaker", label: "Fred notetaker", icon: Bot },
-  { id: "integrations", label: "Integrations", icon: Plug },
-  { id: "billing", label: "Plans & billing", icon: CreditCard },
+  { id: "ai", label: "AI & MCP", icon: Plug },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
-
-function Panel({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border bg-white shadow-xs">
-      <div className="border-b px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-        <p className="mt-0.5 text-sm text-gray-500">{description}</p>
-      </div>
-      <div className="px-6 py-5">{children}</div>
-    </div>
-  );
-}
 
 const LANGUAGES = [
   { value: "en", label: "English" },
@@ -203,9 +191,7 @@ export function SettingsView() {
           {/* Keyed by updated_at so the forms reset to the saved values after each save. */}
           {tab === "profile" && profile && <ProfileSettings key={profile.updated_at} profile={profile} />}
           {tab === "preferences" && profile && <PreferenceSettings key={profile.updated_at} profile={profile} />}
-          {tab === "notetaker" && <ComingSoonPage feature="capture" />}
-          {tab === "integrations" && <ComingSoonPage feature="integrations" />}
-          {tab === "billing" && <ComingSoonPage feature="billing" />}
+          {tab === "ai" && <AISettings />}
         </div>
       </div>
     </div>

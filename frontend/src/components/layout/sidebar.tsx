@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronsLeft, ChevronsRight, Zap } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Plug } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useComingSoon } from "@/components/common/coming-soon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -43,14 +42,7 @@ function NavLink({ item, collapsed, onNavigate, activeHref }: NavLinkProps) {
       )}
     >
       <Icon className={cn("size-[18px] shrink-0", active ? "text-brand-600" : "text-gray-500 group-hover:text-gray-700")} />
-      {!collapsed && (
-        <>
-          <span className="flex-1 truncate">{item.label}</span>
-          {item.soon && (
-            <span className="rounded-full bg-gray-100 px-1.5 py-px text-[10px] font-medium text-gray-500">Soon</span>
-          )}
-        </>
-      )}
+      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
     </Link>
   );
 
@@ -64,8 +56,6 @@ function NavLink({ item, collapsed, onNavigate, activeHref }: NavLinkProps) {
 }
 
 export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, activeHref }: SidebarProps) {
-  const showComingSoon = useComingSoon();
-
   return (
     <aside
       className={cn(
@@ -116,14 +106,15 @@ export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, activeHref }
 
         {!collapsed && (
           <div className="mt-3 rounded-xl bg-gradient-to-br from-brand-50 to-pink-50 p-3.5 ring-1 ring-brand-100">
-            <p className="text-sm font-semibold text-gray-900">You&apos;re on the Free plan</p>
-            <p className="mt-0.5 text-xs text-gray-600">Unlock unlimited transcription, AI summaries and more.</p>
-            <button
-              onClick={() => showComingSoon("billing")}
+            <p className="text-sm font-semibold text-gray-900">Use your tasks in Claude</p>
+            <p className="mt-0.5 text-xs text-gray-600">Connect Claude Code or Claude Desktop to your meetings over MCP.</p>
+            <Link
+              href="/settings?tab=ai"
+              onClick={onNavigate}
               className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-brand-600"
             >
-              <Zap className="size-3.5 fill-current" /> Upgrade
-            </button>
+              <Plug className="size-3.5" /> Connect Claude
+            </Link>
           </div>
         )}
       </div>

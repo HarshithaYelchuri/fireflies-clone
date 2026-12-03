@@ -4,7 +4,6 @@ import { Plus, Search, Upload, Video, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { useComingSoon } from "@/components/common/coming-soon";
 import { EmptyState, ErrorState } from "@/components/common/empty-state";
 import { SelectField } from "@/components/common/select-field";
 import { MeetingFormDialog } from "@/components/meeting/meeting-form-dialog";
@@ -100,12 +99,32 @@ function ListSkeleton() {
   );
 }
 
+/** `?new=form` / `?new=upload` (from the top bar and the home page) opens the create dialog once. */
+function useNewMeetingParam(open: (mode: "form" | "upload") => void) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const requested = params.get("new");
+  const [handled, setHandled] = useState<string | null>(null);
+  if (requested !== handled) {
+    setHandled(requested);
+    if (requested === "form" || requested === "upload") open(requested);
+  }
+  useEffect(() => {
+    if (!requested) return;
+    const next = new URLSearchParams(params);
+    next.delete("new"); // so filter changes and reloads don't reopen it
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [requested, params, pathname, router]);
+}
+
 export function MeetingsLibrary() {
   const router = useRouter();
-  const showComingSoon = useComingSoon();
   const { filters, update } = useFilters();
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [creating, setCreating] = useState<"form" | "upload" | null>(null);
+  useNewMeetingParam(setCreating);
 
   // Local search box state, kept in sync with ?q= (which the top bar's global search also sets).
   const [search, setSearch] = useState(filters.q);
@@ -174,7 +193,6 @@ export function MeetingsLibrary() {
         {[
           { label: "All meetings", active: !filters.starred, onClick: () => update({ starred: false }) },
           { label: "Starred", active: filters.starred, onClick: () => update({ starred: true }) },
-          { label: "Shared with me", active: false, onClick: () => showComingSoon("team") },
         ].map((tab) => (
           <button
             key={tab.label}

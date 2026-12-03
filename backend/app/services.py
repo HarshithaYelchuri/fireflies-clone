@@ -7,7 +7,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app import models, notes, schemas
+from app import ai_notes, models, notes, schemas
 
 ModelT = TypeVar("ModelT", bound=models.Base)
 
@@ -118,7 +118,7 @@ def create_meeting(db: Session, data: schemas.MeetingCreate) -> models.Meeting:
 
 
 def generate_meeting_notes(db: Session, meeting: models.Meeting) -> None:
-    """(Re)generate the summary and outline from the transcript.
+    """(Re)generate the summary and outline from the transcript, with Gemini when configured.
 
     Action items are only added when the meeting has none, so regenerating never duplicates or
     overwrites tasks people have already edited or completed.
@@ -134,13 +134,14 @@ def generate_meeting_notes(db: Session, meeting: models.Meeting) -> None:
         )
         for s in meeting.segments
     ]
-    generated = notes.generate_notes(lines, meeting.started_at.date(), attendees)
+    generated, engine = ai_notes.generate(lines, meeting.started_at.date(), attendees)
 
     if meeting.summary is None:
         meeting.summary = models.Summary()
     meeting.summary.overview = generated.overview
     meeting.summary.bullet_points = generated.bullet_points
     meeting.summary.keywords = generated.keywords
+    meeting.summary.generated_by = engine
     meeting.topics = [
         models.Topic(title=t.title, summary=t.summary, start_time=t.start_time, end_time=t.end_time)
         for t in generated.topics

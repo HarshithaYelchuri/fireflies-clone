@@ -5,11 +5,11 @@ import {
   Clock,
   Download,
   FileText,
+  Link2,
   Loader2,
   MessageSquareText,
   MoreHorizontal,
   Pencil,
-  Share2,
   Star,
   Trash2,
 } from "lucide-react";
@@ -18,7 +18,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { useComingSoon } from "@/components/common/coming-soon";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { AvatarStack } from "@/components/common/participant-avatar";
 import { PlatformIcon } from "@/components/common/platform-icon";
@@ -47,7 +46,6 @@ interface MeetingHeaderProps {
 
 export function MeetingHeader({ meeting, onMeetingChange }: MeetingHeaderProps) {
   const router = useRouter();
-  const showComingSoon = useComingSoon();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState<ExportContent | null>(null);
@@ -65,6 +63,17 @@ export function MeetingHeader({ meeting, onMeetingChange }: MeetingHeaderProps) 
       toast.error((error as Error).message);
     } finally {
       setExporting(null);
+    }
+  };
+
+  /** Everyone signed in shares one workspace, so the page link is how a meeting is shared. */
+  const copyLink = async () => {
+    const url = `${window.location.origin}/meetings/${meeting.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied", { description: "Anyone in the workspace can open this meeting." });
+    } catch {
+      toast.error("Couldn't copy the link", { description: url });
     }
   };
 
@@ -143,8 +152,8 @@ export function MeetingHeader({ meeting, onMeetingChange }: MeetingHeaderProps) 
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button className="h-9 px-3" onClick={() => showComingSoon("share")}>
-            <Share2 /> Share
+          <Button className="h-9 px-3" onClick={copyLink}>
+            <Link2 /> Copy link
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label="More options" />}>

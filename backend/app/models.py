@@ -8,6 +8,7 @@
                                                 └──< topics
 
     users ──< auth_sessions      accounts (profile + preferences) and their sign-in sessions
+    users ──< api_tokens         personal access tokens for the MCP server
 """
 
 from datetime import date, datetime, timezone
@@ -131,6 +132,8 @@ class Summary(Base):
     overview: Mapped[str] = mapped_column(Text, default="")
     bullet_points: Mapped[list[str]] = mapped_column(JSON, default=list)
     keywords: Mapped[list[str]] = mapped_column(JSON, default=list)
+    # Which engine wrote the notes: "gemini", "basic" (built-in generator) or None (written by hand).
+    generated_by: Mapped[str | None] = mapped_column(String(32))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
@@ -201,6 +204,7 @@ class User(TimestampMixin, Base):
     weekly_digest: Mapped[bool] = mapped_column(Boolean, default=False)
 
     sessions: Mapped[list["AuthSession"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    api_tokens: Mapped[list["ApiToken"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
 class AuthSession(Base):
@@ -215,3 +219,23 @@ class AuthSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     user: Mapped[User] = relationship(back_populates="sessions", lazy="joined")
+
+
+class ApiToken(Base):
+    """A personal access token for tools such as the MCP server (Claude Code, Claude Desktop).
+
+    Separate from sign-in sessions so it can be named, listed and revoked on its own, and so
+    signing out of the web app doesn't disconnect Claude. Only a SHA-256 hash is stored.
+    """
+
+    __tablename__ = "api_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    prefix: Mapped[str] = mapped_column(String(16))  # first characters, so people can tell tokens apart
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship(back_populates="api_tokens", lazy="joined")

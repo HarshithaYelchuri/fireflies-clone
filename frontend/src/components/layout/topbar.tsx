@@ -1,13 +1,12 @@
 "use client";
 
-import { Bell, CircleHelp, LogOut, Menu, Mic, Search, Settings, User, UserPlus } from "lucide-react";
+import { LogOut, Menu, Plug, Plus, Search, Settings, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
-import { useComingSoon } from "@/components/common/coming-soon";
 import { ParticipantAvatar } from "@/components/common/participant-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +28,6 @@ interface TopbarProps {
 
 export function Topbar({ onOpenMenu, shortcuts = true }: TopbarProps) {
   const router = useRouter();
-  const showComingSoon = useComingSoon();
   const { user: profile, logout } = useAuth();
   const avatar = { id: 0, name: profile?.name ?? "" };
   const [query, setQuery] = useState("");
@@ -82,27 +80,14 @@ export function Topbar({ onOpenMenu, shortcuts = true }: TopbarProps) {
 
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <Button
-          variant="outline"
-          className="hidden h-9 gap-1.5 px-3 text-gray-700 lg:inline-flex"
-          onClick={() => showComingSoon("team")}
-        >
-          <UserPlus className="size-4" /> Invite
-        </Button>
-        <Button
+          render={<Link href="/meetings?new=form" />}
+          nativeButton={false}
           className="h-9 gap-1.5 bg-gradient-to-r from-brand-600 to-brand-500 px-3 shadow-xs hover:opacity-90"
-          onClick={() => showComingSoon("capture")}
+          aria-label="New meeting"
         >
-          <Mic className="size-4" />
-          <span className="hidden sm:inline">Capture</span>
+          <Plus className="size-4" />
+          <span className="hidden sm:inline">New meeting</span>
         </Button>
-        <button
-          onClick={() => showComingSoon("notifications")}
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-        >
-          <Bell className="size-5" />
-          <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand-pink ring-2 ring-white" />
-        </button>
 
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -128,11 +113,8 @@ export function Topbar({ onOpenMenu, shortcuts = true }: TopbarProps) {
             <DropdownMenuItem render={<Link href="/settings" />}>
               <Settings /> Settings
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => showComingSoon("team")}>
-              <UserPlus /> Invite teammates
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => showComingSoon("askfred")}>
-              <CircleHelp /> Help center
+            <DropdownMenuItem render={<Link href="/settings?tab=ai" />}>
+              <Plug /> AI &amp; MCP
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
